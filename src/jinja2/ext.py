@@ -731,11 +731,14 @@ class _CommentFinder:
             ):
                 if token_type in ("comment", "linecomment"):
                     try:
-                        prefix, comment = token_value.split(None, 1)
+                        prefix, _ = token_value.split(None, 1)
                     except ValueError:
                         continue
                     if prefix in self.comment_tags:
-                        return [comment.rstrip()]
+                        # Return the comment with the tag intact. Babel strips
+                        # the tags itself when strip_comment_tags is enabled,
+                        # consistent with its other extractors.
+                        return [token_value.strip()]
             return []
         finally:
             self.offset = offset
@@ -772,6 +775,11 @@ def babel_extract(
     .. versionchanged:: 2.7
        A `silent` option can now be provided.  If set to `False` template
        syntax errors are propagated instead of being ignored.
+
+    .. versionchanged:: 3.2
+       Extracted comments keep their comment tag, consistent with Babel's
+       other extractors. Babel removes the tags itself when its
+       `strip_comment_tags` option is enabled.
 
     :param fileobj: the file-like object the messages should be extracted from
     :param keywords: a list of keywords (i.e. function names) that should be
